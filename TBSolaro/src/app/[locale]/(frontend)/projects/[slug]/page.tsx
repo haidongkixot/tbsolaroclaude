@@ -7,6 +7,7 @@ import ProjectCard from '@/components/sections/ProjectCard';
 import SustainabilityBanner from '@/components/sections/SustainabilityBanner';
 import { getProjectBySlug, getRelatedProjects, getPublishedProjects } from '@/lib/db/projects';
 import GallerySlider from './_components/GallerySlider';
+import { getYouTubeId } from '@/lib/utils';
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -46,6 +47,8 @@ export default async function ProjectDetailPage({ params }: Props) {
   const relatedRaw = await getRelatedProjects(project.relatedSlugs || [], locale);
   const related = relatedRaw.length > 0 ? relatedRaw : allProjects.filter((p) => p.slug !== slug).slice(0, 3);
   const gallery = project.gallery.length > 0 ? project.gallery : [project.featuredImage].filter(Boolean);
+  // Admin › Dự án › "Video URL" — hidden when empty or not a recognisable YouTube link
+  const videoId = getYouTubeId(project.videoUrl ?? '');
 
   return (
     <div className="bg-white">
@@ -62,6 +65,18 @@ export default async function ProjectDetailPage({ params }: Props) {
               <span className="text-gray-900">{project.title}</span>
             </nav>
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">{project.title}</h1>
+            {videoId && (
+              <div className="aspect-video rounded-2xl overflow-hidden shadow-lg bg-gray-900 mb-8">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+                  title={project.title}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="w-full h-full"
+                />
+              </div>
+            )}
             <div className="prose max-w-none" dangerouslySetInnerHTML={{ __html: project.content }} />
           </div>
 
